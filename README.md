@@ -28,7 +28,8 @@ Users should be able to:
 
 ### Links
 
-- Live Site URL: [Add live site URL here](https://your-live-site-url.com)
+- Live Site URL: [https://qiran0000.github.io/ip-address-tracker/](https://qiran0000.github.io/ip-address-tracker/)
+- Repository: [https://github.com/qiran0000/ip-address-tracker](https://github.com/qiran0000/ip-address-tracker)
 
 ## My process
 
@@ -78,5 +79,5 @@ Then open `http://localhost:8000`. Opening `index.html` directly with `file://` 
 
 ## Author
 
-- Frontend Mentor - [@yourusername](https://www.frontendmentor.io/profile/yourusername)
-- Coded by [Your Name Here](https://your-site.com)
+- Frontend Mentor - [@qiran0000](https://www.frontendmentor.io/profile/qiran0000)
+- GitHub - [@qiran0000](https://github.com/qiran0000)
