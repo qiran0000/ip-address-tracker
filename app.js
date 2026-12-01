@@ -119,7 +119,10 @@ function initMap() {
     return;
   }
 
-  map = L.map(els.map, { zoomControl: false }).setView([20, 0], 2);
+  map = L.map(els.map, { zoomControl: false, minZoom: 0, attributionControl: true });
+
+  // 初态就是一张完整的世界地图：缩到能装下整个世界为止，不聚焦任何地点
+  map.fitWorld({ animate: false });
 
   /* 瓦片源：OpenStreetMap 和 CartoCDN 在部分网络下会整片超时，
      这里用 Esri 的 World Street Map（覆盖全球、WGS84 坐标、无需 key）。
@@ -154,19 +157,9 @@ function moveTo(lat, lng) {
 /* ============================================================
    事件绑定与启动
    ============================================================ */
-/* ============================================================
-   事件绑定与启动
-   ============================================================ */
-
-/* 首屏查哪个 IP：
-   - 固定示例 IP，不显示访客自己的公网 IP（改成 "" 就恢复成"显示你自己的 IP"）
-   - 选 223.5.5.5 的原因：城市、坐标、时区三者一致，不会出现"写着山景城、
-     标记却落在堪萨斯"这种数据和地图打架的情况
-   - 若 URL 带 ?query=xxx，则优先用 URL 里的值，刷新后结果不会丢 */
-const DEFAULT_QUERY = "223.5.5.5";
 
 /* 每次搜索分配一个序号，只有最新一次的结果被允许渲染，
-   否则先发出的慢请求（比如首屏那次）会覆盖掉后发出的搜索 */
+   否则先发出的慢请求会覆盖掉后发出的搜索 */
 let requestSeq = 0;
 
 async function search(query) {
@@ -185,18 +178,15 @@ els.form.addEventListener("submit", (event) => {
   event.preventDefault(); // 少了这句，浏览器会把输入当 GET 参数提交、整页刷新
   const query = els.input.value.trim();
   if (!query) return;
-
-  // 把查询写进地址栏：刷新和分享都能还原同一个结果
-  history.replaceState(null, "", `?query=${encodeURIComponent(query)}`);
   search(query);
 });
 
-/* 地图初始化单独兜一层：它失败也不该拖垮已经绑好的搜索与首屏查询 */
+/* 地图初始化单独兜一层：它失败也不该拖垮已经绑好的搜索 */
 try {
   initMap();
 } catch (err) {
   console.error("[ip-tracker] 地图初始化失败", err);
 }
 
-const initialQuery = new URLSearchParams(location.search).get("query") || DEFAULT_QUERY;
-search(initialQuery);
+/* 初态什么都不查：卡片保持 "--" 占位，地图停在整张世界地图的全景，
+   不显示任何人的 IP。只有用户主动搜索之后才会有数据。 */
