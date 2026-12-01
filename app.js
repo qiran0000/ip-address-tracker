@@ -103,13 +103,22 @@ function showError(message) {
 let map = null;
 let marker = null;
 
-const MARKER_ICON = L.icon({
-  iconUrl: "images/icon-location.svg",
-  iconSize: [46, 56],
-  iconAnchor: [23, 56], // 图标的尖端对着坐标点，不是图标中心
-});
+/** 图标必须在 Leaflet 存在时才创建，否则 CDN 挂掉会连带整个脚本报错 */
+function markerIcon() {
+  return L.icon({
+    iconUrl: "images/icon-location.svg",
+    iconSize: [46, 56],
+    iconAnchor: [23, 56], // 图标的尖端对着坐标点，不是图标中心
+  });
+}
 
 function initMap() {
+  // Leaflet 没加载成功时只跳过地图，文字信息照常显示
+  if (typeof L === "undefined") {
+    console.warn("[ip-tracker] Leaflet 未加载，已跳过地图初始化");
+    return;
+  }
+
   map = L.map(els.map, { zoomControl: false }).setView([20, 0], 2);
 
   /* 瓦片源：OpenStreetMap 和 CartoCDN 在部分网络下会整片超时，
@@ -131,10 +140,10 @@ function initMap() {
 }
 
 function moveTo(lat, lng) {
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+  if (!map || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
   if (!marker) {
-    marker = L.marker([lat, lng], { icon: MARKER_ICON }).addTo(map);
+    marker = L.marker([lat, lng], { icon: markerIcon() }).addTo(map);
   } else {
     marker.setLatLng([lat, lng]);
   }
@@ -154,7 +163,12 @@ els.form.addEventListener("submit", async (event) => {
   }
 });
 
-initMap();
+/* 地图初始化单独兜一层：它失败也不该拖垮已经绑好的搜索与首屏查询 */
+try {
+  initMap();
+} catch (err) {
+  console.error("[ip-tracker] 地图初始化失败", err);
+}
 
 lookup("")
   .then(render)
