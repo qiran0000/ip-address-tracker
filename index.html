@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+
+  <title>Frontend Mentor | IP Address Tracker</title>
+
+  <!-- 字体 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+
+  <!-- 地图库：必须在 app.js 之前 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <h1 class="hero__title">IP Address Tracker</h1>
+
+    <form class="search">
+      <label class="visually-hidden" for="query">Search for any IP address or domain</label>
+      <input class="search__input" id="query" name="query" type="text"
+             placeholder="Search for any IP address or domain"
+             autocomplete="off" spellcheck="false">
+      <button class="search__btn" type="submit" aria-label="Search">
+        <img src="images/icon-arrow.svg" alt="">
+      </button>
+    </form>
+  </header>
+
+  <main class="main">
+    <section class="info" aria-live="polite">
+      <dl class="info__list">
+        <div class="info__item">
+          <dt>IP Address</dt><dd id="ip">--</dd>
+        </div>
+        <div class="info__item">
+          <dt>Location</dt><dd id="location">--</dd>
+        </div>
+        <div class="info__item">
+          <dt>Timezone</dt><dd id="timezone">--</dd>
+        </div>
+        <div class="info__item">
+          <dt>ISP</dt><dd id="isp">--</dd>
+        </div>
+      </dl>
+    </section>
+
+    <div id="map" class="map"></div>
+  </main>
+
+  <footer class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
+    Coded by <a href="#">qiran</a>.
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
