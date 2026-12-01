@@ -154,13 +154,39 @@ function moveTo(lat, lng) {
 /* ============================================================
    事件绑定与启动
    ============================================================ */
-els.form.addEventListener("submit", async (event) => {
-  event.preventDefault(); // 少了这句，页面会整体刷新，数据全丢
+/* ============================================================
+   事件绑定与启动
+   ============================================================ */
+
+/* 首屏查哪个 IP：
+   - 固定示例 IP：不显示访客自己的公网 IP（改成 "" 就恢复成"显示你自己的 IP"）
+   - 若 URL 带 ?query=xxx，则优先用 URL 里的值，刷新后结果不会丢 */
+const DEFAULT_QUERY = "8.8.8.8";
+
+/* 每次搜索分配一个序号，只有最新一次的结果被允许渲染，
+   否则先发出的慢请求（比如首屏那次）会覆盖掉后发出的搜索 */
+let requestSeq = 0;
+
+async function search(query) {
+  const id = ++requestSeq;
   try {
-    render(await lookup(els.input.value));
+    const data = await lookup(query);
+    if (id !== requestSeq) return; // 已经有更新的搜索发出，这份结果作废
+    render(data);
   } catch (err) {
+    if (id !== requestSeq) return;
     showError(err.message);
   }
+}
+
+els.form.addEventListener("submit", (event) => {
+  event.preventDefault(); // 少了这句，浏览器会把输入当 GET 参数提交、整页刷新
+  const query = els.input.value.trim();
+  if (!query) return;
+
+  // 把查询写进地址栏：刷新和分享都能还原同一个结果
+  history.replaceState(null, "", `?query=${encodeURIComponent(query)}`);
+  search(query);
 });
 
 /* 地图初始化单独兜一层：它失败也不该拖垮已经绑好的搜索与首屏查询 */
@@ -170,6 +196,5 @@ try {
   console.error("[ip-tracker] 地图初始化失败", err);
 }
 
-lookup("")
-  .then(render)
-  .catch((err) => showError(err.message));
+const initialQuery = new URLSearchParams(location.search).get("query") || DEFAULT_QUERY;
+search(initialQuery);
